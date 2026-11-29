@@ -37,7 +37,7 @@ def render_pages(stage, tool, pages):
         (folder / "index.html").write_text(page, encoding="utf-8")
 
 PAGES = [('',
-  'Currency Converter & Card Charge Comparison',
+  'Daily and Annual Exchange Rates and Card Charges',
   'Look up Bank of Canada daily or annual average exchange rates. Convert USD, CAD or INR '
   'and compare a dated purchase with the amount charged to your card.',
   {}),
