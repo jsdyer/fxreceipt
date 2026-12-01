@@ -6,7 +6,7 @@
 Look up a Bank of Canada daily rate for a purchase or select a calendar year to see its published annual average in Canadian dollars. Compare a daily conversion with a posted charge and export the dated receipt.
 <!-- /coolcode:guide -->
 
-[USD to CAD](https://coolcode.ca/fxreceipt/usd-to-cad/) and [CAD to INR](https://coolcode.ca/fxreceipt/cad-to-inr/) open with a dated C$ or US$100 example. The converter reads Bank of Canada daily observations over a 90-day window, shows the actual rate date, and offers a saved, labelled fallback when the source cannot respond. Use “Compare this amount with my card charge” to carry the reference to the receipt form. Public currency series and dates leave the browser. Entered amounts and notes stay in the tab.
+[USD to CAD](https://coolcode.ca/fxreceipt/usd-to-cad/) and [CAD to INR](https://coolcode.ca/fxreceipt/cad-to-inr/) open with a dated C$ or US$100 example. The converter reads Bank of Canada daily observations over a 90-day window, shows the actual rate date, and displays usable saved observations while it checks the bank. Both the live and saved results show the observation date and use only readings within the requested window. Use “Compare this amount with my card charge” to carry the reference to the receipt form. Public currency series and dates leave the browser. Entered amounts and notes stay in the tab.
 
 On the USD-to-CAD page, a Mastercard purchase also links to the card network’s official dated calculator. The Bank of Canada result remains a separate daily benchmark.
 

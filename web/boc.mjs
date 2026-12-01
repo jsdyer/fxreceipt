@@ -38,16 +38,26 @@ export function seriesFor(rows, base, quote, date) {
   return points;
 }
 
-export async function bankHistory(date, signal) {
+export async function liveHistory(date, signal) {
   const source = historyURL(date);
+  const response = await fetch(source, {signal, credentials:'omit', referrerPolicy:'no-referrer'});
+  if (!response.ok) throw new Error('Bank of Canada is unavailable.');
+  return {rows:observations(await response.json()), source, retained:false, retrievedAt:new Date().toISOString()};
+}
+
+export async function savedHistory(date) {
+  const start = new URL(historyURL(date)).searchParams.get('start_date');
+  const response = await fetch(new URL('./boc-snapshot.json', import.meta.url));
+  if (!response.ok) throw new Error('Saved Bank of Canada observations are unavailable.');
+  const snapshot = await response.json();
+  const rows = snapshot.rows.filter(row => row.date >= start && row.date <= date);
+  return {rows, source:snapshot.source, retained:true, retrievedAt:snapshot.retrieved};
+}
+
+export async function bankHistory(date, signal) {
   try {
-    const response = await fetch(source, {signal, credentials:'omit', referrerPolicy:'no-referrer'});
-    if (!response.ok) throw new Error('Source unavailable');
-    return {rows:observations(await response.json()), source, retained:false, retrievedAt:new Date().toISOString()};
+    return await liveHistory(date, signal);
   } catch {
-    const response = await fetch(new URL('./boc-snapshot.json', import.meta.url));
-    if (!response.ok) throw new Error('Live and saved Bank of Canada observations are unavailable.');
-    const snapshot = await response.json();
-    return {rows:snapshot.rows, source:snapshot.source, retained:true, retrievedAt:snapshot.retrieved};
+    return savedHistory(date);
   }
 }

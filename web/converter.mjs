@@ -1,10 +1,10 @@
-import {bankHistory, seriesFor} from './boc.mjs';
+import {liveHistory, savedHistory, seriesFor} from './boc.mjs';
 import {money} from './model.mjs';
 
 const el = id => document.getElementById(id);
 const today = new Date().toLocaleDateString('en-CA', {timeZone:'America/Toronto', year:'numeric', month:'2-digit', day:'2-digit'});
 const rateLabel = new Intl.NumberFormat('en-CA', {maximumSignificantDigits:7});
-let rows = [], loadedDate = '', source = '', retained = false, controller;
+let rows = [], loadedDate = '', source = '', retained = false, refreshing = false, controller;
 const params = document.body.dataset;
 el('quick-base').value = params.base || 'USD';
 el('quick-quote').value = params.quote || 'CAD';
@@ -16,6 +16,8 @@ function reset(message) {
   el('quick-detail').textContent = message;
   el('quick-history').hidden = true;
   el('quick-transfer').disabled = true;
+  el('quick-source').href = 'https://www.bankofcanada.ca/rates/exchange/daily-exchange-rates/';
+  el('quick-source').textContent = 'Bank of Canada daily rates';
 }
 
 function render() {
@@ -23,11 +25,16 @@ function render() {
   const base = el('quick-base').value, quote = el('quick-quote').value;
   try {
     if (!Number.isFinite(amount) || amount <= 0) throw new Error('Enter an amount greater than zero.');
+    if (!rows.length && retained) {
+      throw new Error(refreshing ? 'Checking the Bank of Canada for this date…'
+        : 'The live rate is unavailable and the saved edition has no observations in this date range.');
+    }
     const points = seriesFor(rows,base,quote,el('quick-date').value);
     const last = points.at(-1);
     if (!Number.isFinite(last.rate * amount)) throw new Error('Enter a smaller amount.');
     el('quick-total').textContent = money(amount,base) + ' = ' + money(amount * last.rate,quote);
-    const note = retained ? 'Using the saved edition. ' : '';
+    const note = retained ? (refreshing ? 'Saved edition. Checking for a live rate. '
+      : 'Live rate unavailable. Using the saved edition. ') : '';
     el('quick-detail').textContent = note + '1 ' + base + ' = ' + rateLabel.format(last.rate) + ' ' + quote + ' on ' + last.date + '.';
     el('quick-source').href = source;
     el('quick-source').textContent = 'Inspect Bank of Canada observations';
@@ -52,41 +59,55 @@ function render() {
   } catch (error) { reset(error.message); }
 }
 
-async function loadDate() {
+async function loadDate(firstView = false) {
   const date = el('quick-date').value;
   controller?.abort();
   const request = new AbortController();
   controller = request;
   if (!date || date > today) { reset('Choose today or an earlier date.'); return; }
   if (loadedDate === date && rows.length && !retained) { render(); return; }
-  reset('Loading Bank of Canada observations…');
+  if (!firstView && loadedDate !== date) reset('Loading Bank of Canada observations…');
+
+  function display(history, checking = false) {
+    if (request !== controller) return;
+    ({rows, source, retained} = history);
+    loadedDate = date;
+    refreshing = checking;
+    render();
+  }
+
+  let liveReady = false;
+  const saved = savedHistory(date).then(history => {
+    if (!liveReady) display(history, true);
+    return history;
+  }, () => null);
   const timer = setTimeout(() => request.abort(), 10000);
   try {
-    const history = await bankHistory(date,request.signal);
-    if (request !== controller) return;
-    rows = history.rows;
-    source = history.source;
-    retained = history.retained;
-  } catch (error) {
-    if (request === controller) {
-      loadedDate = ''; rows = []; reset(error.message);
+    const live = await liveHistory(date, request.signal);
+    liveReady = true;
+    display(live);
+  } catch {
+    const fallback = await saved;
+    if (fallback) display(fallback);
+    else if (request === controller) {
+      loadedDate = ''; rows = [];
+      reset('Live and saved Bank of Canada observations are unavailable.');
     }
-    return;
   } finally { clearTimeout(timer); }
-  if (request !== controller) return;
-  loadedDate = date;
-  render();
+}
+
+function updateInputs() {
+  if (loadedDate === el('quick-date').value && loadedDate) render();
+  else if (!loadedDate && el('quick-date').value === today) reset('Loading Bank of Canada observations…');
 }
 
 el('quick-form').addEventListener('submit', event => {event.preventDefault();loadDate();});
-el('quick-date').addEventListener('change', loadDate);
-for (const id of ['quick-base','quick-quote','quick-amount']) el(id).addEventListener('input', () => {
-  if (loadedDate === el('quick-date').value) render();
-});
+el('quick-date').addEventListener('change', () => loadDate());
+for (const id of ['quick-base','quick-quote','quick-amount']) el(id).addEventListener('input', updateInputs);
 el('quick-swap').addEventListener('click', () => {
   const from = el('quick-base').value;
   el('quick-base').value = el('quick-quote').value;
   el('quick-quote').value = from;
-  if (loadedDate === el('quick-date').value) render();
+  updateInputs();
 });
-loadDate();
+loadDate(true);

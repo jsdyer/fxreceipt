@@ -1,15 +1,68 @@
 """Deterministic receipt flows and mobile layout at a project subpath (CI)."""
+from datetime import date, datetime, time, timedelta, timezone
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import json
+import os
 import shutil
 import tempfile
 import threading
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args): pass
+
+def check_slow_bank(browser, url):
+    page = browser.new_page(viewport={"width":390,"height":844})
+    snapshot = json.loads((ROOT / "dist/boc-snapshot.json").read_text())
+    last = snapshot["rows"][-1]
+    as_of = date.fromisoformat(last["date"]) + timedelta(days=1)
+    page.clock.set_fixed_time(datetime.combine(as_of,time(18),timezone.utc))
+    pending_live, pending_saved = [], []
+    page.route("https://www.bankofcanada.ca/valet/**", lambda route: pending_live.append(route))
+    page.route("**/boc-snapshot.json", lambda route: pending_saved.append(route))
+    page.route("https://api.frankfurter.dev/**", lambda route: route.abort())
+    with page.expect_request("**/boc-snapshot.json"), page.expect_request("https://www.bankofcanada.ca/valet/**"):
+        page.goto(url,wait_until="domcontentloaded")
+    total, detail = page.locator("#quick-total"), page.locator("#quick-detail")
+    expect(total).to_contain_text(f"{100 * last['USD']:,.2f}")
+    expect(detail).to_contain_text(last["date"])
+    pending_saved.pop(0).fulfill(json=snapshot)
+    expect(detail).to_contain_text("Checking for a live rate")
+    page.locator("#quick-amount").fill("200")
+    expect(total).to_contain_text(f"{200 * last['USD']:,.2f}")
+    page.locator("#quick-transfer").click()
+    expect(page.locator("#amount")).to_have_value("200")
+    pending_live.pop(0).abort()
+    expect(detail).to_contain_text("Live rate unavailable")
+    expect(total).to_contain_text(f"{200 * last['USD']:,.2f}")
+
+    # A live result that wins the race must survive a later local snapshot.
+    with page.expect_request("**/boc-snapshot.json"), page.expect_request("https://www.bankofcanada.ca/valet/**"):
+        page.locator("#quick-date").fill(last["date"])
+    observation = {"d":last["date"], "FXUSDCAD":{"v":"1.50"}}
+    pending_live.pop(0).fulfill(json={"observations":[observation]})
+    expect(total).to_contain_text("300.00")
+    with page.expect_response("**/boc-snapshot.json"):
+        pending_saved.pop(0).fulfill(json=snapshot)
+    expect(detail).not_to_contain_text("Saved edition")
+    expect(total).to_contain_text("300.00")
+
+    # Change dates while both older requests are outstanding.
+    with page.expect_request("**/boc-snapshot.json"), page.expect_request("https://www.bankofcanada.ca/valet/**"):
+        page.locator("#quick-date").fill(as_of.isoformat())
+    with page.expect_request("**/boc-snapshot.json"), page.expect_request("https://www.bankofcanada.ca/valet/**"):
+        page.locator("#quick-date").fill("2010-01-01")
+    pending_saved.pop(0).fulfill(json=snapshot)
+    pending_live.pop(0).fulfill(json={"observations":[observation]})
+    pending_saved.pop(0).fulfill(json=snapshot)
+    pending_live.pop(0).abort()
+    expect(detail).to_contain_text("no observations in this date range")
+    expect(total).to_have_text("—")
+    expect(page.locator("#quick-transfer")).to_be_disabled()
+    page.close()
+
 
 def main():
     screenshots = ROOT / "browser-checks"
@@ -20,7 +73,8 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
+                browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+                check_slow_bank(browser, f"http://127.0.0.1:{server.server_port}/fxreceipt/usd-to-cad/")
                 page = browser.new_page(viewport={"width":1280,"height":1000})
                 errors = []
                 page.on("pageerror", lambda error: errors.append(str(error)))
