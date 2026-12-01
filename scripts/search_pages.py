@@ -21,9 +21,16 @@ def render_pages(stage, tool, pages):
         if path:
             page = re.sub(r'((?:href|src)=")\./', r'\1../', page)
             page = re.sub(r"(<h1(?: [^>]*)?>).*?</h1>", lambda m: m[1] + escape(title) + "</h1>", page, count=1, flags=re.S)
-            page = page.replace("<!-- example-intro -->", '<p class="example-intro">' + escape(description) + '</p>', 1)
+            if path != "usd-to-cad":
+                page = re.sub(r"<!-- example-intro -->.*?</p>", lambda _: escape(description) + "</p>", page, count=1, flags=re.S)
             attrs = "".join(' data-' + key + '="' + escape(value) + '"' for key, value in defaults.items())
             page = page.replace("<body", "<body" + attrs, 1)
+        if path == "usd-to-cad":
+            card_help = ('Use the Bank of Canada’s daily average below to price a US-dollar purchase. For a Mastercard estimate, '
+                         '<a href="https://www.mastercard.com/ca/en/personal/get-support/currency-exchange-rate-converter.html" '
+                         'rel="noreferrer">open the card network’s calculator</a> for your transaction date. '
+                         '<a href="/field-notes/checking-a-card-conversion/#mastercard">Compare the two with a posted charge</a>.</p>')
+            page = re.sub(r"<!-- example-intro -->.*?</p>", lambda _: card_help, page, count=1, flags=re.S)
         snapshot = json.loads((stage / "boc-snapshot.json").read_text())
         last = snapshot["rows"][-1]
         base, quote = defaults.get("base", "USD"), defaults.get("quote", "CAD")
@@ -43,8 +50,7 @@ PAGES = [('',
   {}),
  ('usd-to-cad',
   'USD to CAD Currency Converter',
-  'See what US$100 converts to in Canadian dollars and compare it with the actual amount on a '
-  'Canadian card statement. Edit either currency, date or amount.',
+  'Convert US dollars to Canadian dollars using a dated Bank of Canada rate. Check a Mastercard purchase against the network’s own rate and your posted charge.',
   {'base': 'USD', 'quote': 'CAD'}),
  ('cad-to-inr',
   'CAD to INR Currency Converter',
