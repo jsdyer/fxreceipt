@@ -40,7 +40,7 @@ async function calculate(event){
  const input=transaction(rawInput(),localToday());let reference;
  if($('mode').value==='manual')reference=manualReference(input,{rate:$('manual-rate').value,date:$('manual-date').value,label:$('manual-source').value});
  else if ($('mode').value === 'boc') {
-   const history = await bankHistory(input.date, AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]));
+   const history = await bankHistory(input.date, AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]));
    if (current !== revision) return;
    const last = seriesFor(history.rows, input.base, input.quote, input.date).at(-1);
    const observation = {base:input.base, quote:input.quote, rate:last.rate, date:last.date};

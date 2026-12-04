@@ -3,7 +3,7 @@
 .quick-calc{width:min(94%,74rem);margin:1.5rem auto;padding:clamp(1rem,3vw,2.3rem);border:1px solid var(--line);border-radius:.6rem;background:var(--white)}
 .quick-calc h1{max-width:22ch;font-size:clamp(2.1rem,5vw,4rem);line-height:1.05;margin:.35rem 0 .8rem;letter-spacing:-.045em}
 .quick-calc form{display:flex;flex-wrap:wrap;align-items:end;gap:.7rem;margin:1rem 0}
-.quick-calc label{min-width:5rem}.quick-calc input,.quick-calc select{width:auto;max-width:100%}
+.quick-calc label{min-width:0;max-width:100%;margin-bottom:0}.quick-calc input,.quick-calc select{width:auto;max-width:100%}
 .quick-calc output{display:block;font-size:clamp(1.5rem,4vw,2.5rem);font-weight:700;font-variant-numeric:tabular-nums}
 .quick-calc figure{margin:1rem 0;color:var(--ink)}.quick-calc svg{width:min(100%,38rem);height:5rem}.quick-calc figcaption,.quick-calc small{font-size:.9rem;color:var(--muted)}
 .preset-links{display:flex;flex-wrap:wrap;gap:.7rem;margin:1rem 0 .3rem}.quick-calc p{max-width:75ch}
@@ -16,7 +16,7 @@
 .annual td,.annual thead th:last-child{text-align:right}
 .annual form select{width:100%}
 [data-coolcode-commitments]{font-size:.92rem}
-.quick-calc label{min-width:0;max-width:100%}
+#quick-form button{min-height:49px}
 .quick-calc input,.quick-calc select{min-width:0}
 .quick-calc output{overflow-wrap:anywhere}
 #quick-form label{flex:1 1 8rem}

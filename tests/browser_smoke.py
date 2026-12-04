@@ -20,6 +20,15 @@ def check_slow_bank(browser, url):
     as_of = date.fromisoformat(last["date"]) + timedelta(days=1)
     page.clock.set_fixed_time(datetime.combine(as_of,time(18),timezone.utc))
     pending_live, pending_saved = [], []
+
+    def next_route(queue):
+        # A request event can precede its interception callback.
+        for _ in range(100):
+            if queue:
+                return queue.pop(0)
+            page.wait_for_timeout(20)
+        raise AssertionError("Expected an intercepted Bank or snapshot request")
+
     page.route("https://www.bankofcanada.ca/valet/**", lambda route: pending_live.append(route))
     page.route("**/boc-snapshot.json", lambda route: pending_saved.append(route))
     page.route("https://api.frankfurter.dev/**", lambda route: route.abort())
@@ -28,13 +37,13 @@ def check_slow_bank(browser, url):
     total, detail = page.locator("#quick-total"), page.locator("#quick-detail")
     expect(total).to_contain_text(f"{100 * last['USD']:,.2f}")
     expect(detail).to_contain_text(last["date"])
-    pending_saved.pop(0).fulfill(json=snapshot)
+    next_route(pending_saved).fulfill(json=snapshot)
     expect(detail).to_contain_text("Checking for a live rate")
     page.locator("#quick-amount").fill("200")
     expect(total).to_contain_text(f"{200 * last['USD']:,.2f}")
     page.locator("#quick-transfer").click()
     expect(page.locator("#amount")).to_have_value("200")
-    pending_live.pop(0).abort()
+    next_route(pending_live).abort()
     expect(detail).to_contain_text("Live rate unavailable")
     expect(total).to_contain_text(f"{200 * last['USD']:,.2f}")
 
@@ -42,10 +51,10 @@ def check_slow_bank(browser, url):
     with page.expect_request("**/boc-snapshot.json"), page.expect_request("https://www.bankofcanada.ca/valet/**"):
         page.locator("#quick-date").fill(last["date"])
     observation = {"d":last["date"], "FXUSDCAD":{"v":"1.50"}}
-    pending_live.pop(0).fulfill(json={"observations":[observation]})
+    next_route(pending_live).fulfill(json={"observations":[observation]})
     expect(total).to_contain_text("300.00")
     with page.expect_response("**/boc-snapshot.json"):
-        pending_saved.pop(0).fulfill(json=snapshot)
+        next_route(pending_saved).fulfill(json=snapshot)
     expect(detail).not_to_contain_text("Saved edition")
     expect(total).to_contain_text("300.00")
 
@@ -54,10 +63,10 @@ def check_slow_bank(browser, url):
         page.locator("#quick-date").fill(as_of.isoformat())
     with page.expect_request("**/boc-snapshot.json"), page.expect_request("https://www.bankofcanada.ca/valet/**"):
         page.locator("#quick-date").fill("2010-01-01")
-    pending_saved.pop(0).fulfill(json=snapshot)
-    pending_live.pop(0).fulfill(json={"observations":[observation]})
-    pending_saved.pop(0).fulfill(json=snapshot)
-    pending_live.pop(0).abort()
+    next_route(pending_saved).fulfill(json=snapshot)
+    next_route(pending_live).fulfill(json={"observations":[observation]})
+    next_route(pending_saved).fulfill(json=snapshot)
+    next_route(pending_live).abort()
     expect(detail).to_contain_text("no observations in this date range")
     expect(total).to_have_text("—")
     expect(page.locator("#quick-transfer")).to_be_disabled()

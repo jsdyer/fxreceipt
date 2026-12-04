@@ -88,7 +88,7 @@ async function loadDate(firstView = false) {
     if (!liveReady) display(history, true);
     return history;
   }, () => null);
-  const timer = setTimeout(() => request.abort(), 10000);
+  const timer = setTimeout(() => request.abort(), 20000);
   try {
     const live = await liveHistory(date, request.signal);
     liveReady = true;
