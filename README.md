@@ -3,7 +3,7 @@
 [Use FX Receipt](https://coolcode.ca/fxreceipt/) to compare a foreign purchase with a historical reference rate. Enter the original amount and currency, the final posted charge and its currency, and a comparison date. CAD is a default, not a restriction.
 
 <!-- coolcode:guide -->
-Look up a Bank of Canada daily rate for a purchase or select a calendar year to see its published annual average in Canadian dollars. Compare a daily conversion with a posted charge and export the dated receipt.
+Choose two currencies and a date. For a pair such as EUR and JPY, FX Receipt uses both Bank of Canada rates from the same business day. Compare a purchase with your posted charge, or use the annual tables to see how one currency changed across years.
 <!-- /coolcode:guide -->
 
 [USD to CAD](https://coolcode.ca/fxreceipt/usd-to-cad/) and [CAD to INR](https://coolcode.ca/fxreceipt/cad-to-inr/) open with a dated C$ or US$100 example. The converter reads Bank of Canada daily observations over a 90-day window, shows the actual rate date, and displays usable saved observations while it checks the bank. Both the live and saved results show the observation date and use only readings within the requested window. Use “Compare this amount with my card charge” to carry the reference to the receipt form. Public currency series and dates leave the browser. Entered amounts and notes stay in the tab.
@@ -59,6 +59,10 @@ Edit **`web/config.json`**. Defaults are convenience values; there are no fixed 
 `providers` can have any number of supported provider or dataset keys. Adding an entry automatically adds its selector option and route. Confirm new providers' coverage and reuse terms in the [provider directory](https://frankfurter.dev/providers/). You can point `apiBase` to your own HTTPS, CORS-enabled compatible instance; the trailing slash is recommended. The app handles three-letter currency codes and monetary currency formatting. Metals/crypto need a deliberate unit-formatting extension, not just adding non-currency assets to the list. No inventory is hardcoded: all currency suggestions are downloaded at page load, and failed suggestion loading still permits typed codes.
 
 After editing, run the checks below and push to `main`. **FX Receipt · Check and publish** rebuilds and deploys the config. The daily lookup continues to run on demand. Reload the browser after publishing to load the new configuration. The existing source ID still needs to be in the shared CoolCode Worker allowlist once at first launch.
+
+### Daily data
+
+Run `python3 scripts/daily.py` to refresh `web/boc-snapshot.json`, or dispatch the monthly Pages workflow. The Bank’s FX_RATES_DAILY group supplies names, historical labels and a dated 90-day fallback. The build generates both selectors from that catalogue. New series appear after refresh. The live converter requests the group for the chosen date range and uses the latest shared observation. For discontinued currencies choose a date when both series were published. Other sources remain available in the card form. The annual converter divides by the published CAD average when converting out of CAD.
 
 ### Annual data
 

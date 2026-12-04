@@ -16,3 +16,15 @@
 .annual td,.annual thead th:last-child{text-align:right}
 .annual form select{width:100%}
 [data-coolcode-commitments]{font-size:.92rem}
+.quick-calc label{min-width:0;max-width:100%}
+.quick-calc input,.quick-calc select{min-width:0}
+.quick-calc output{overflow-wrap:anywhere}
+#quick-form label{flex:1 1 8rem}
+#quick-form label:has(select){flex:2 1 14rem}
+#quick-form label :is(select,input){width:100%}
+@media(max-width:42rem){
+  .quick-calc form{display:grid;grid-template-columns:minmax(0,1fr)}
+  .quick-calc form :is(input,select){width:100%}
+  #quick-swap{justify-self:start}
+  #quick-swap::after{content:" Swap currencies"}
+}

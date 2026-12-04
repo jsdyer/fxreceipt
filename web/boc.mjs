@@ -1,6 +1,5 @@
 // Bank of Canada publishes Canadian dollars per one unit of foreign currency.
-export const SERIES = Object.freeze({USD: 'FXUSDCAD', INR: 'FXINRCAD'});
-export const SOURCE = 'https://www.bankofcanada.ca/valet/observations/' + Object.values(SERIES).join(',') + '/json';
+export const SOURCE = 'https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json';
 
 export function historyURL(date) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new Error('Choose a valid comparison date.');
@@ -16,7 +15,10 @@ export function observations(payload) {
   for (const data of payload.observations) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(data.d)) continue;
     const row = {date:data.d};
-    for (const [currency, code] of Object.entries(SERIES)) {
+    for (const code of Object.keys(data)) {
+      const match = /^FX([A-Z]{3})CAD$/.exec(code);
+      if (!match || match[1] === 'CAD') continue;
+      const currency = match[1];
       const value = Number(data[code]?.v);
       if (Number.isFinite(value) && value > 0) row[currency] = value;
     }
@@ -34,7 +36,7 @@ export function seriesFor(rows, base, quote, date) {
     const y = quote === 'CAD' ? 1 : row[quote];
     if (x > 0 && y > 0) points.push({date:row.date, rate:x / y});
   }
-  if (!points.length) throw new Error('No matching Bank of Canada observations are available for that date. Try a later date.');
+  if (!points.length) throw new Error('No shared Bank of Canada rate in the preceding 90 days or on this date. Historical currencies need an earlier date. You can also try another provider in the receipt form.');
   return points;
 }
 
@@ -42,7 +44,10 @@ export async function liveHistory(date, signal) {
   const source = historyURL(date);
   const response = await fetch(source, {signal, credentials:'omit', referrerPolicy:'no-referrer'});
   if (!response.ok) throw new Error('Bank of Canada is unavailable.');
-  return {rows:observations(await response.json()), source, retained:false, retrievedAt:new Date().toISOString()};
+  const start = new URL(source).searchParams.get('start_date');
+  const rows = observations(await response.json()).filter(row => row.date >= start && row.date <= date);
+  if (!rows.length) throw new Error('No daily rates returned for this period.');
+  return {rows, source, retained:false, retrievedAt:new Date().toISOString()};
 }
 
 export async function savedHistory(date) {

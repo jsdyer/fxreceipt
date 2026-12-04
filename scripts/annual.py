@@ -82,7 +82,7 @@ def build_annual_page(stage, reporting, tool):
     page = page_path.read_text(encoding="utf-8")
     replacements = {
         **reporting, "{{TABLES}}": "\n".join(tables), "{{CHECKED}}": escape(data["checked_at"][:10]),
-        "{{SOURCE}}": escape(data["source"], quote=True), "{{LATEST}}": escape(latest),
+        "{{SOURCE}}": escape(data["source"], quote=True), "{{LATEST}}": escape(latest), "{{FIRST}}": escape(min(years)),
         "{{RATE}}": escape(years[latest]["USD"]), "{{CONVERSION}}": format(100 * float(years[latest]["USD"]), ",.2f"),
         "{{CANONICAL}}": "https://coolcode.ca" + escape(tool["url"], quote=True) + "annual-rates/",
     }

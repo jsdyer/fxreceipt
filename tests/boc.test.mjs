@@ -13,3 +13,12 @@ test('use common observation date and invert CAD/INR for weekend comparisons', (
   assert.throws(() => historyURL('2026-02-30'));
   assert.equal(new URL(historyURL('2026-11-25')).searchParams.get('end_date'),'2026-11-25');
 });
+
+test('new series cross through CAD only on shared dates', () => {
+  const rows = observations({observations:[
+    {d:'2026-01-05', FXEURCAD:{v:'1.6'}, FXJPYCAD:{v:'0.01'}},
+    {d:'2026-01-06', FXEURCAD:{v:'1.7'}, FXJPYCAD:{v:''}, FXCADJPY:{v:'99'}}
+  ]});
+  assert.deepEqual(seriesFor(rows,'EUR','JPY','2026-01-06'),[{date:'2026-01-05',rate:160}]);
+  assert.throws(() => seriesFor(rows,'EUR','RUB','2026-01-06'), /Historical/);
+});

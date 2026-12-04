@@ -4,6 +4,22 @@ import json
 import re
 
 
+def options(currencies, selected):
+    groups = []
+    for historical, label in ((False, "Current series"), (True, "Historical dates only")):
+        choices = []
+        for code, info in sorted(currencies.items()):
+            if info["historical"] != historical:
+                continue
+            mark = " selected" if code == selected else ""
+            suffix = " (through " + escape(info["last"]) + ")" if historical else ""
+            limit = f' data-last="{escape(info["last"])}"' if historical else ""
+            choices.append(f'<option value="{escape(code)}"{mark}{limit}>{escape(code)} · {escape(info["name"])}{suffix}</option>')
+        if choices:
+            groups.append(f'<optgroup label="{label}">{"".join(choices)}</optgroup>')
+    return "".join(groups)
+
+
 def render_pages(stage, tool, pages):
     source = (stage / "index.html").read_text(encoding="utf-8")
     for path, title, description, defaults in pages:
@@ -38,14 +54,14 @@ def render_pages(stage, tool, pages):
         printed = f"100.00 {base} = {100 * rate:,.2f} {quote}"
         page = page.replace("Loading conversion…", printed)
         page = page.replace('id="quick-detail" role="status"></p>', 'id="quick-detail" role="status">Saved Bank of Canada rate for ' + escape(last["date"]) + '. The converter checks for newer observations when opened.</p>')
-        if path:
-            page = re.sub(r'(<select id="quick-base">)(.*?)(</select>)', lambda m: m[1] + m[2].replace(" selected", "").replace('value="' + base + '"','value="' + base + '" selected') + m[3], page)
-            page = re.sub(r'(<select id="quick-quote">)(.*?)(</select>)', lambda m: m[1] + m[2].replace(" selected", "").replace('value="' + quote + '"','value="' + quote + '" selected') + m[3], page)
+        for field, selected in (("base", base), ("quote", quote)):
+            tag = f'<select id="quick-{field}">'
+            page = page.replace(tag, tag + options(snapshot["currencies"], selected))
         (folder / "index.html").write_text(page, encoding="utf-8")
 
 PAGES = [('',
-  'Daily and Annual Exchange Rates and Card Charges',
-  'Look up Bank of Canada daily or annual average exchange rates. Convert USD, CAD or INR '
+  'Bank of Canada Currency Converter and Card Charge Check',
+  'Convert USD, EUR, GBP, JPY and more with Bank of Canada daily rates. See annual CAD averages '
   'and compare a dated purchase with the amount charged to your card.',
   {}),
  ('usd-to-cad',

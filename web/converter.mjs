@@ -25,6 +25,12 @@ function render() {
   const base = el('quick-base').value, quote = el('quick-quote').value;
   try {
     if (!Number.isFinite(amount) || amount <= 0) throw new Error('Enter an amount greater than zero.');
+    for (const id of ['quick-base', 'quick-quote']) {
+      const option = el(id).selectedOptions[0];
+      if (option.dataset.last && el('quick-date').value > option.dataset.last) {
+        throw new Error('The Bank last published ' + option.value + ' on ' + option.dataset.last + '. Choose that date or an earlier one.');
+      }
+    }
     if (!rows.length && retained) {
       throw new Error(refreshing ? 'Checking the Bank of Canada for this date…'
         : 'The live rate is unavailable and the saved edition has no observations in this date range.');
@@ -35,7 +41,8 @@ function render() {
     el('quick-total').textContent = money(amount,base) + ' = ' + money(amount * last.rate,quote);
     const note = retained ? (refreshing ? 'Saved edition. Checking for a live rate. '
       : 'Live rate unavailable. Using the saved edition. ') : '';
-    el('quick-detail').textContent = note + '1 ' + base + ' = ' + rateLabel.format(last.rate) + ' ' + quote + ' on ' + last.date + '.';
+    el('quick-detail').textContent = note + '1 ' + base + ' = ' + rateLabel.format(last.rate) + ' ' + quote + ' on ' + last.date + '.' +
+      (base !== 'CAD' && quote !== 'CAD' ? ' Calculated from both CAD rates on that day.' : '');
     el('quick-source').href = source;
     el('quick-source').textContent = 'Inspect Bank of Canada observations';
     el('quick-transfer').disabled = false;
@@ -69,7 +76,7 @@ async function loadDate(firstView = false) {
   if (!firstView && loadedDate !== date) reset('Loading Bank of Canada observations…');
 
   function display(history, checking = false) {
-    if (request !== controller) return;
+    if (request !== controller || el('quick-date').value !== date) return;
     ({rows, source, retained} = history);
     loadedDate = date;
     refreshing = checking;
@@ -102,6 +109,13 @@ function updateInputs() {
 }
 
 el('quick-form').addEventListener('submit', event => {event.preventDefault();loadDate();});
+el('quick-date').addEventListener('input', () => {
+  controller?.abort();
+  controller = null;
+  loadedDate = '';
+  rows = [];
+  reset('Choose a date to update the conversion.');
+});
 el('quick-date').addEventListener('change', () => loadDate());
 for (const id of ['quick-base','quick-quote','quick-amount']) el(id).addEventListener('input', updateInputs);
 el('quick-swap').addEventListener('click', () => {
