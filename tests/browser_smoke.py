@@ -174,6 +174,15 @@ def main():
                 page.locator("#trend summary").click()
                 expect(page.locator("#trend tbody")).to_contain_text("1.3978")
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                page.locator('#trend button',has_text='2019').click()
+                assert page.locator('#annual-year').input_value() == '2019'
+                assert page.locator('#annual-link').get_attribute('href') == '?currency=USD&year=2019'
+                assert page.locator('#trend .rate-bar').count() >= 9
+                with page.expect_download() as captured:
+                    page.locator('#download-history').click()
+                csv = captured.value.path().read_text()
+                assert '2025,USD,1.3978' in csv and '139.78' not in csv
+                page.locator("#annual-year").select_option("2025")
                 page.locator("#annual-currency").select_option("VND")
                 assert "No annual rate published" in page.locator("#annual-total").inner_text()
                 page.locator("#annual-year").select_option("2017")

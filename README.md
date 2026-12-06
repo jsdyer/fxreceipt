@@ -79,3 +79,5 @@ python3 scripts/build.py
 ```
 
 The application is dependency-free native JavaScript, HTML and CSS. Python's standard library builds the static project offline. `tests/browser_smoke.py` exercises a deterministic rate response, manual calculation, CSV/JSON save, input invalidation, import and a narrow viewport in CI. No server or API credential is needed by visitors. GitHub Pages publishes `dist/`; never commit that directory or add a CNAME. The public project path is `/fxreceipt/`.
+
+The annual converter offers a chart with selectable years and a CSV of the selected currency’s published CAD-per-unit averages. Missing observations have blank rate cells. The reusable link includes only the year and currency. The amount stays in the tab.
