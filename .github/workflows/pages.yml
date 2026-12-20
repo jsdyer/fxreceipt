@@ -32,7 +32,7 @@ jobs:
           # A refresh queued behind another one must start from its saved rates.
           # Keep pull requests, branch tests and ordinary pushes pinned to the event.
           ref: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && 'refs/heads/main' || github.sha }}
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - uses: actions/setup-node@v6
