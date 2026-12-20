@@ -4,8 +4,13 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '27 10 1 * *'
+    - cron: '27 12 * * *'
   workflow_dispatch:
+    inputs:
+      refresh_canada:
+        description: Also refresh the Canadian files outside the monthly check
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -19,21 +24,32 @@ jobs:
       contents: write
     outputs:
       publish: ${{ steps.identity.outputs.publish }}
+      thai_failed: ${{ steps.baht.outputs.failed }}
     steps:
       - uses: actions/checkout@v6
         with:
-          persist-credentials: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+          persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
+      - name: Check Bank of Thailand exchange rates
+        id: baht
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          BOT_FX_TOKEN: ${{ secrets.BOT_FX_TOKEN }}
+        run: python3 scripts/baht.py
       - name: Refresh Bank of Canada annual rates
         if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        env:
+          MANUAL_CANADA: ${{ inputs.refresh_canada }}
         run: |
-          python3 scripts/annual.py
-          python3 scripts/daily.py
+          if [[ "$(date -u +%d)" == 01 || "$MANUAL_CANADA" == "true" ]]; then
+            python3 scripts/annual.py
+            python3 scripts/daily.py
+          fi
       - name: Test the application
         run: node --test tests/*.test.mjs
       - name: Test the builder
@@ -59,12 +75,14 @@ jobs:
       - name: Check application in a browser
         run: python3 tests/browser_smoke.py
       - name: Record validated exchange rates
-        if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        if: steps.baht.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git add web/annual-rates.json web/boc-snapshot.json
+          git add web/annual-rates.json web/boc-snapshot.json web/baht.json
           if ! git diff --cached --quiet; then
-            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh Bank of Canada exchange rates'
-            git push origin HEAD:main
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Record validated central bank rate checks'
+            git -c 'credential.https://github.com.helper=!gh auth git-credential' push origin HEAD:main
           fi
       - name: Save browser screenshots
         if: always()
@@ -102,3 +120,15 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v5
         id: publish
+
+  thai-health:
+    needs: build
+    if: needs.build.outputs.thai_failed == 'true'
+    runs-on: ubuntu-latest
+    permissions: {}
+    timeout-minutes: 2
+    steps:
+      - name: Flag a failed Bank of Thailand check independently of publication
+        run: |
+          echo "::error::The Bank of Thailand check failed. See https://coolcode.ca/fxreceipt/baht/ for the last successful rates."
+          exit 1

@@ -18,7 +18,7 @@ export function read(data, now = Date.now()) {
   }
   const checked = stamp(checkedAt);
   valid(checked <= now+300000 && (status === 'ok') === (lastSuccessAt===checkedAt));
-  const overdue = now-checked > 96*3600000;
+  const overdue = now-checked > 42*3600000;
   const warning = overdue || status !== 'ok';
   const check = checkedAt.slice(0,16).replace('T',' ')+' UTC';
   const message = (overdue ? 'Check overdue. ' : '') + states[status]+' · '+check+'.';

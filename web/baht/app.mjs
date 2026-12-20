@@ -81,7 +81,7 @@ function show(series) {
 }
 async function load() {
   try {
-    const response=await fetch('/bankrates/baht.json',{cache:'no-cache',credentials:'omit'});
+    const response=await fetch('../baht.json',{cache:'no-cache',credentials:'omit'});
     if (!response.ok) throw new Error();
     const {series,message,warning}=read(await response.json());
     if (series) show(series);

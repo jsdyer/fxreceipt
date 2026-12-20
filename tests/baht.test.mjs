@@ -30,7 +30,8 @@ test('derive options from actual observations and handle flat charts',()=>{
 });
 
 test('overdue status, failed source, pending first sample and invalid tables stay distinct',()=>{
-  assert.ok(read(report(),now+97*3600000).warning);
+  assert.equal(read(report(),now+42*3600000).warning,false);
+  assert.ok(read(report(),now+42*3600000+1000).warning);
   const data=report();data.status='rejected';data.checkedAt='2026-12-17T12:23:00Z';
   assert.match(read(data,now+86400000).message,/rejected.*previous/);
   assert.ok(read({status:'pending',checkedAt:null,lastSuccessAt:null,sample:null},now).warning);
