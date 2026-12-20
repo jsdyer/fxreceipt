@@ -9,6 +9,8 @@ Open To baht and back to see how much of a Canadian dollar transfer you would ge
 
 [USD to CAD](https://coolcode.ca/fxreceipt/usd-to-cad/) and [CAD to INR](https://coolcode.ca/fxreceipt/cad-to-inr/) open with a dated C$ or US$100 example. The converter reads Bank of Canada daily observations over a 90-day window, shows the actual rate date, and displays usable saved observations while it checks the bank. Both the live and saved results show the observation date and use only readings within the requested window. Use “Compare this amount with my card charge” to carry the reference to the receipt form. Public currency series and dates leave the browser. Entered amounts and notes stay in the tab.
 
+In **Rate history**, drag the slider or use the arrow keys to see what your amount was worth on each published date. **Low**, **High** and **Latest** jump to observations in the displayed window. Browsing these points makes no network requests. **Use this date** updates the converter and loads the period ending on the selected date. Transferring a new conversion to the card form clears the previous result and keeps your entered charge available to compare again.
+
 On the USD-to-CAD page, a Mastercard purchase also links to the card network’s official dated calculator. The Bank of Canada result remains a separate daily benchmark.
 
 Enter your purchase and final posted charge, then compare with a dated reference. A positive difference is above that benchmark; it does not prove the difference was a separately charged fee. Save JSON to retain the exact rate and reopen the receipt later.

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 530 225" fill="none">
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+      <path stroke="#08483f" stroke-width="1.4" d="M1 0v6"/>
+    </pattern>
+    <pattern id="water" width="54" height="14" patternUnits="userSpaceOnUse">
+      <path stroke="#185345" stroke-linecap="round" d="M0 1h35M10 5h40M20 9h8M0 13h12"/>
+    </pattern>
+    <g id="petal" stroke="#06554a">
+      <ellipse rx="16" ry="98" stroke-width="1.1"/>
+      <ellipse rx="33" ry="101" stroke-width=".6"/>
+    </g>
+    <g id="rosette">
+      <use href="#petal"/><use href="#petal" transform="rotate(10)"/>
+      <use href="#petal" transform="rotate(20)"/><use href="#petal" transform="rotate(30)"/>
+      <use href="#petal" transform="rotate(40)"/><use href="#petal" transform="rotate(50)"/>
+    </g>
+    <g id="ring">
+      <use href="#rosette"/><use href="#rosette" transform="rotate(60)"/><use href="#rosette" transform="rotate(120)"/>
+      <circle r="105" stroke="#06554a" stroke-width="3"/>
+      <circle r="111" stroke="#06554a" stroke-width="4" stroke-dasharray="1.5 3"/>
+    </g>
+    <g id="pine">
+      <path fill="#164e43" d="M0-65l-4 17h2l-6 11h4l-8 12 6-1-10 12 6-1L-20-2l18-4v8h4v-8l18 4-10-13 6 1-10-12 6 1-8-12h4L2-48h2Z"/>
+      <path d="M0-48v39M0-9l10 2M0-17l8 2M0-26l6 2M0-35l3 1" stroke="#8dbba1" stroke-width="1.3"/>
+    </g>
+    <clipPath id="land"><ellipse cx="269" cy="114" rx="204" ry="102"/></clipPath>
+    <g id="coin">
+      <circle r="43" cx="3" cy="5" fill="#a45820" stroke="#263e34" stroke-width="3"/>
+      <circle r="43" fill="#f5cd65" stroke="#253e35" stroke-width="3"/>
+      <circle r="37" stroke="#996226" stroke-width="4" stroke-dasharray="1 3"/>
+      <circle r="31" fill="#f8dc8b" stroke="#b5762e" stroke-width="2"/>
+    </g>
+  </defs>
+  <use href="#ring" transform="translate(136 114) scale(1.11 .87)" opacity=".45"/>
+  <use href="#ring" transform="translate(371 114) scale(1.22 .91)" opacity=".45"/>
+  <g clip-path="url(#land)">
+    <path d="M0 0h530v225H0Z" fill="#dff1d9"/>
+    <circle cx="246" cy="81" r="52" fill="#f7c961"/>
+    <path d="M60 66h136m-97-9h95m-5 22h33m59-23h162m-137-9h132m-292 35h206" stroke="#46816d" stroke-width="1.4"/>
+    <path d="M44 127l102-58 11 6 34-22 64 66 72-68 101 37 56 59H44Z" fill="#9ac9a8"/>
+    <path d="M33 130l106-69 33 41 12-8 38 27 76-65 14 5 21-22 52 54 19-6 65 55H33Z" fill="#eff1c4" stroke="#396957" stroke-width="2"/>
+    <path d="M143 144l79-23 71-60-39 52 44-27-3-6 18-13 17-20-10 26 15-5 11 9-7-27 44 46 18-7 60 52Zm-87-15 83-66-24 39 26-12 4 11 10-4 12 17 15-16 34 25-49-5-9 21Z" fill="#42816d"/>
+    <path d="M114 122l51-12 19-14 35 26 34-13 36-28-17 31 44-30-8 20 42-21 26 37 23-14 53 35H89Z" fill="url(#hatch)"/>
+    <path d="M42 121l80-24 74 25 23 4 82-11 13-7 51 10 35-13 68 34H46Z" fill="#336254"/>
+    <path fill="#a4d0b5" d="M58 131h413v88H58Z"/>
+    <path fill="url(#water)" d="M58 131h413v88H58Z"/>
+    <path d="M158 133h164m-175 7h55m22 9h85m-112 12h44m-78 7h46m78 11h57" stroke="#eef3c5" stroke-width="2"/>
+    <path d="M64 131l80 6 14 7 60 5-109 5-52-3M273 144l97-20 102 19v30l-86-23Z" fill="#15483c"/>
+    <use href="#pine" transform="translate(95 144) scale(1.2)"/><use href="#pine" x="123" y="145"/>
+    <use href="#pine" transform="translate(145 141) scale(.62)"/><use href="#pine" transform="translate(346 138) scale(.6)"/>
+    <use href="#pine" x="373" y="141"/><use href="#pine" transform="translate(409 140) scale(1.4)"/>
+    <path d="M128 197l91 1 121-38 102 17-71 64H134Z" fill="#558e67"/>
+    <path d="M104 178l86 28 56-6 78-27 68 6-104 49-151-6Z" fill="url(#hatch)"/>
+    <path d="M177 168l82 2-9 7-63-1Z" fill="#a0442b" stroke="#14382f" stroke-width="2"/>
+    <path d="M204 168v-8l6-3 6 5v5m1-4 12 12" stroke="#163a37" stroke-width="4"/>
+    <circle cx="209" cy="153" r="4" fill="#163a37"/>
+    <path d="M197 51q9-2 15 5 3-10 15-10m41 24q6-3 10 2 1-5 8-7" stroke="#20564d" stroke-width="2"/>
+  </g>
+  <ellipse cx="269" cy="114" rx="210" ry="107" stroke="#26574b" stroke-width="2"/>
+  <ellipse cx="269" cy="114" rx="204" ry="102" stroke="#26574b"/>
+  <g transform="translate(404 146) rotate(-14) scale(1.39)">
+    <use href="#coin"/>
+    <path d="M12-13C6-20-11-19-12-10S-2-2 6 1C23 6 9 26-13 13M0-24v48" stroke="#55361c" stroke-linecap="round" stroke-width="5.8"/>
+  </g>
+  <g transform="translate(464 175) rotate(14) scale(.88)">
+    <use href="#coin"/>
+    <path d="M14-16C-15-35-23 34 14 16M-19-5H6M-19 5H5" stroke="#55361c" stroke-linecap="round" stroke-width="5.1"/>
+  </g>
+</svg>

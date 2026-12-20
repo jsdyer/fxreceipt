@@ -73,6 +73,59 @@ def check_slow_bank(browser, url):
     page.close()
 
 
+def check_inspector(browser, url):
+    page = browser.new_page(viewport={"width":320, "height":820})
+    page.clock.set_fixed_time(datetime(2026, 1, 9, 18, tzinfo=timezone.utc))
+    calls = []
+
+    def bank(route):
+        calls.append(route.request.url)
+        rows = [{"d":f"2026-01-0{day}", "FXUSDCAD":{"v":rate}}
+                for day,rate in enumerate(["1.4","1.2","1.6","1.3"], start=5)]
+        route.fulfill(json={"observations":rows})
+
+    page.route("https://www.bankofcanada.ca/valet/**", bank)
+    page.route("https://api.frankfurter.dev/**", lambda route:route.abort())
+    page.route("**/boc-snapshot.json", lambda route:route.abort())
+    page.goto(url)
+    total = page.locator("#quick-total")
+    slider = page.locator("#reading")
+    observation = page.locator("#reading-value")
+    expect(total).to_contain_text("130.00")
+    expect(slider).to_have_value("3")
+    page.locator("#lowest").click()
+    expect(observation).to_contain_text("2026-01-06")
+    page.locator("#quick-amount").fill("275.50")
+    expect(observation).to_contain_text("330.60")
+    expect(total).to_contain_text("358.15")
+    slider.press("ArrowRight")
+    expect(page.locator("#highest")).to_have_attribute("aria-pressed","true")
+    page.locator("#last").click()
+    expect(slider).to_have_value("3")
+    page.locator("#highest").click()
+    expect(observation).to_contain_text("440.80")
+    expect(page.locator("#quick-date")).to_have_value("2026-01-09")
+    assert len(calls) == 1
+    page.locator("#apply-day").click()
+    expect(page.locator("#quick-date")).to_have_value("2026-01-07")
+    expect(total).to_contain_text("440.80")
+    assert len(calls) == 2 and all("275.50" not in u for u in calls)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("#quick-transfer").click()
+    expect(page.locator("#date")).to_have_value("2026-01-07")
+    page.locator("#charged").fill("450")
+    page.locator("#calculate").click()
+    expect(page.locator("#difference")).to_contain_text("9.20")
+    page.locator("#quick-amount").fill("100")
+    page.locator("#quick-transfer").click()
+    expect(page.locator("#result")).to_be_hidden()
+    page.locator("#quick-date").fill("2026-01-05")
+    expect(total).to_contain_text("140.00")
+    expect(slider).to_be_disabled()
+    expect(page.locator("#curve-fill")).to_have_attribute("points","")
+    page.close()
+
+
 def check_baht(browser, url):
     now = datetime(2026, 12, 16, 16, tzinfo=timezone.utc)
     stamp = '2026-12-16T12:23:00Z'
@@ -135,6 +188,7 @@ def main():
         try:
             with sync_playwright() as p:
                 browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+                check_inspector(browser, f"http://127.0.0.1:{server.server_port}/fxreceipt/")
                 check_baht(browser, f"http://127.0.0.1:{server.server_port}/fxreceipt/baht/")
                 check_slow_bank(browser, f"http://127.0.0.1:{server.server_port}/fxreceipt/usd-to-cad/")
                 page = browser.new_page(viewport={"width":1280,"height":1000})

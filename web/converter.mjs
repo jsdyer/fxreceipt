@@ -11,7 +11,38 @@ el('quick-quote').value = params.quote || 'CAD';
 el('quick-date').value = today;
 el('quick-date').max = today;
 
+// Inspection uses the displayed rate series and never changes the transaction
+// or requests another date until the user explicitly applies the observation.
+const slider = el('reading');
+let inspection = null;
+
+function inspect(index) {
+  const {points, quote, base, amount, coordinates} = inspection;
+  const point = points[index];
+  slider.value = index;
+  inspection.date = point.date;
+  const amountText = Number.isFinite(amount * point.rate) ? ' · Total ' + money(amount * point.rate, quote) : '';
+  const label = point.date + ' · 1 ' + base + ' = ' + rateLabel.format(point.rate) + ' ' + quote + amountText;
+  slider.setAttribute('aria-valuetext',label);
+  el('reading-value').textContent = label;
+  const [x, y] = coordinates[index];
+  el('guide').style.left = (x / 3) + '%';
+  el('guide').style.setProperty('--height', (y * 100 / 70) + '%');
+  for (const key of ['lowest','highest','last']) {
+    el(key).setAttribute('aria-pressed', String(inspection[key] === index));
+  }
+  el('apply-day').disabled = point.date === el('quick-date').value || point.date < el('quick-date').min;
+}
+slider.addEventListener('input', () => inspect(slider.valueAsNumber));
+for (const key of ['lowest','highest','last']) el(key).addEventListener('click', () => inspect(inspection[key]));
+el('apply-day').addEventListener('click', () => {
+  el('quick-date').value = inspection.date;
+  el('quick-date').focus();
+  loadDate();
+});
+
 function reset(message) {
+  inspection = null;
   el('quick-total').textContent = '—';
   el('quick-detail').textContent = message;
   el('quick-history').hidden = true;
@@ -52,16 +83,30 @@ function render() {
       el('quote').value = quote;
       el('date').value = el('quick-date').value;
       el('mode').value = 'boc';
+      // Clear any previous receipt based on a different amount, pair or date.
+      el('mode').dispatchEvent(new Event('input', {bubbles:true}));
       el('mode').dispatchEvent(new Event('change', {bubbles:true}));
       el('charged').focus();
     };
     const values = points.map(point => point.rate);
     const min = Math.min(...values), max = Math.max(...values);
-    const path = values.map((v,i) => (2 + 296 * i / Math.max(1,points.length-1)).toFixed(2) + ',' +
-      (max === min ? 35 : 68 - 65 * (v - min) / (max - min)).toFixed(2)).join(' ');
+    const coordinates = values.map((v,i) => [
+      values.length === 1 ? 150 : 2 + 296 * i / (values.length - 1),
+      max === min ? 35 : 68 - 65 * (v - min) / (max - min)
+    ]);
+    const path = coordinates.map(([x,y]) => x.toFixed(2) + ',' + y.toFixed(2)).join(' ');
     el('quick-line').setAttribute('points', path);
+    el('curve-fill').setAttribute('points',values.length > 1 ? '2,70 ' + path + ' 298,70' : '');
+    const previous = inspection && inspection.base === base && inspection.quote === quote &&
+      inspection.date !== inspection.points.at(-1).date ? inspection.date : null;
+    inspection = {points, base, quote, amount, coordinates,
+      lowest:values.indexOf(min), highest:values.indexOf(max), last:values.length-1};
+    slider.max = inspection.last;
+    slider.disabled = points.length === 1;
+    const selected = points.findIndex(point => point.date === previous);
+    inspect(selected === -1 ? inspection.last : selected);
     el('quick-period').textContent = points[0].date + ' to ' + last.date + ' · ' + points.length +
-      ' observations · low ' + rateLabel.format(min) + ' / high ' + rateLabel.format(max) + ' ' + quote + ' per ' + base;
+      (points.length === 1 ? ' observation · low ' : ' observations · low ') + rateLabel.format(min) + ' / high ' + rateLabel.format(max) + ' ' + quote + ' per ' + base;
     el('quick-history').hidden = false;
   } catch (error) { reset(error.message); }
 }
