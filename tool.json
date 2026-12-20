@@ -8,7 +8,12 @@
     "exchange rates",
     "receipts",
     "CAD",
-    "reference rates"
+    "reference rates",
+    "Thai baht",
+    "THB",
+    "Thailand",
+    "exchange spread",
+    "transfer rates"
   ],
   "icon": "receipt-text",
   "url": "/fxreceipt/",
@@ -17,7 +22,7 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Bank of Canada observations supply daily conversions and published annual CAD averages. Frankfurter supplies additional reference rates for the card comparison. Entered amounts stay local.",
-    "cadence": "Daily rates on demand; annual table checked monthly"
+    "detail": "Bank of Canada observations supply daily and annual conversions. Frankfurter provides card benchmarks. Bank of Thailand commercial bank averages illustrate the spread on a transfer into baht and back. Amounts stay local.",
+    "cadence": "Canadian daily rates on demand, annual table checked monthly. Thai rates checked on weekdays."
   }
 }

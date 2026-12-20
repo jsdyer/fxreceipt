@@ -73,6 +73,57 @@ def check_slow_bank(browser, url):
     page.close()
 
 
+def check_baht(browser, url):
+    now = datetime(2026, 12, 16, 16, tzinfo=timezone.utc)
+    stamp = '2026-12-16T12:23:00Z'
+    rates = [dict(date=f'2026-12-{i:02d}', currency=code, buy='24.4' if i > 4 else '24', sell='25')
+             for i in range(1, 16) for code in ['CAD','EUR','USD']]
+    source = dict(status='ok', checkedAt=stamp, lastSuccessAt=stamp,
+                  sample=dict(through='2026-12-15', observations=rates))
+    for width in [320,1280]:
+        page = browser.new_page(viewport={'width':width, 'height':850})
+        page.clock.set_fixed_time(now)
+        external = []
+        page.on('request', lambda req: external.append(req.url) if req.url.startswith('https:') else None)
+        page.route('**/bankrates/baht.json', lambda route: route.fulfill(json=source))
+        page.goto(url)
+        expect(page.locator('#baht')).to_have_text('24,400.00 THB')
+        expect(page.locator('#cost')).to_contain_text('24.00 CAD (2.40%)')
+        page.select_option('#currency','USD')
+        page.fill('#amount','100')
+        expect(page.locator('#back')).to_have_text('97.60 USD')
+        page.select_option('#day','2026-12-03')
+        expect(page.locator('#back')).to_have_text('96.00 USD')
+        expect(page.locator('#pick')).to_have_value('2')
+        page.press('#pick','End')
+        expect(page.locator('#day')).to_have_value('2026-12-15')
+        page.click('summary')
+        expect(page.locator('#history tr')).to_have_count(15)
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.fill('#amount','-1')
+        expect(page.locator('#invalid')).to_be_visible()
+        expect(page.locator('#valid')).to_be_hidden()
+        assert not external
+        page.close()
+    page = browser.new_page()
+    page.clock.set_fixed_time(now)
+    source.update(status='rejected', checkedAt='2026-12-16T15:00:00Z')
+    page.route('**/bankrates/baht.json', lambda route: route.fulfill(json=source))
+    page.goto(url)
+    expect(page.locator('#status.warn')).to_contain_text('previous sample')
+    expect(page.locator('#calculator')).to_be_visible()
+    source.update(sample=None,lastSuccessAt=None)
+    page.reload()
+    expect(page.locator('#status.warn')).to_contain_text('No previous sample')
+    expect(page.locator('#calculator')).to_be_hidden()
+    page.unroute('**/bankrates/baht.json')
+    page.route('**/bankrates/baht.json',lambda route:route.fulfill(status=503))
+    page.reload()
+    expect(page.locator('#status.warn')).to_contain_text('could not be loaded')
+    expect(page.locator('#calculator')).to_be_hidden()
+    page.close()
+
+
 def main():
     screenshots = ROOT / "browser-checks"
     screenshots.mkdir(exist_ok=True)
@@ -83,6 +134,7 @@ def main():
         try:
             with sync_playwright() as p:
                 browser = p.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
+                check_baht(browser, f"http://127.0.0.1:{server.server_port}/fxreceipt/baht/")
                 check_slow_bank(browser, f"http://127.0.0.1:{server.server_port}/fxreceipt/usd-to-cad/")
                 page = browser.new_page(viewport={"width":1280,"height":1000})
                 page.clock.set_fixed_time(datetime(2026,1,5,18,tzinfo=timezone.utc))

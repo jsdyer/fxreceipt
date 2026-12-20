@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thai baht transfer calculator and daily spreads · FX Receipt</title>
+<meta name="description" content="Use Bank of Thailand daily averages to estimate a transfer into baht, then exchange it back. Explore how the gap between buying and selling rates changed.">
+<meta name="coolcode-tool" content="fxreceipt">
+<link rel="canonical" href="https://coolcode.ca/fxreceipt/baht/">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.mjs"></script>
+<script defer src="/assets/tool-metrics.js" referrerpolicy="no-referrer"></script>
+</head>
+<body data-tool-id="fxreceipt">
+<header><a href="../">← FX Receipt</a><a href="https://coolcode.ca/">CoolCode.ca</a></header>
+<main>
+  <section class="hero">
+    <div><b class="label">BANK OF THAILAND · DAILY AVERAGES</b>
+      <h1>To baht and back</h1>
+      <p>If you sent money to Thailand and exchanged it straight back, how much would the two rates differ?</p>
+    </div>
+    <svg viewBox="0 0 146 122" class="badge" aria-hidden="true" fill="none" stroke="#addfcc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="73" cy="61" r="38" fill="#244651"/><circle cx="73" cy="61" r="31" stroke-dasharray="1 6"/>
+      <path stroke="#ffbc94" stroke-width="4" d="M62 43h13c15 0 15 17 0 17H62m12 0c18 0 18 19 0 19H62V43m10-6v48"/>
+      <path d="M17 57C24 6 80-8 114 24m1-17v18H97M129 65C122 116 66 130 32 98m-1 17V97h18"/>
+    </svg>
+  </section>
+  <p id="status" role="status">Reading the saved rate table…</p>
+  <noscript>Enable JavaScript to calculate a transfer from the saved table.</noscript>
+  <section id="calculator" hidden>
+    <div class="fields">
+      <label>Currency<select id="currency"></select></label>
+      <label>Amount sent<input type="number" inputmode="decimal" id="amount" min="0.01" max="1000000000" step="0.01" value="1000" required></label>
+      <label>Rate date in Thailand<select id="day"></select></label>
+    </div>
+    <div id="receipt" aria-live="polite">
+      <p id="invalid" hidden>Enter between 0.01 and 1 billion, with at most two decimal places.</p>
+      <div id="valid">
+        <div class="pair">
+          <div class="leg"><span class="label">01 · INTO BAHT</span><strong id="baht"></strong><small id="buy"></small></div>
+          <div class="leg"><span class="label">02 · BACK AGAIN</span><strong id="back"></strong><small id="sell"></small></div>
+        </div>
+        <p id="cost"></p>
+      </div>
+    </div>
+    <p class="hint">This illustration uses commercial bank averages on the same date. It excludes transfer charges and card network rates. Your bank may quote different rates.</p>
+    <div class="chart-head"><h2>Daily buying and selling rates</h2><span id="units"></span></div>
+    <p class="legend"><span>Bank buys a transfer</span><span>Bank sells currency</span></p>
+    <svg id="plot" viewBox="0 0 600 192" aria-hidden="true" preserveAspectRatio="none"></svg>
+    <div class="range"><span id="first"></span><span id="last"></span></div>
+    <label class="picker" for="pick">Explore published dates <b id="selected"></b></label>
+    <input type="range" id="pick" min="0" step="1">
+    <p class="hint" id="coverage"></p>
+    <details><summary>Compare every published rate</summary>
+      <table><caption id="caption"></caption>
+        <thead><tr><th scope="col">Date</th><th scope="col">Buy</th><th scope="col">Sell</th><th scope="col">Gap</th></tr></thead>
+        <tbody id="history"></tbody>
+      </table>
+    </details>
+  </section>
+  <aside>
+    <h2>Where the difference comes from</h2>
+    <p>A bank in Thailand buys the incoming currency at its transfer buying rate. Multiply the amount by that rate to get baht. To exchange the baht back, divide by the bank’s selling rate. The difference from the starting amount reflects the spread. Calculations use the full published precision before rounding the result.</p>
+    <p><a href="https://www.bot.or.th/en/statistics/exchange-rate.html">Bank of Thailand daily exchange rates</a> · <a href="https://portal.api.bot.or.th/portal/catalogue-products/exchange-rates-1">Exchange Rates API</a> · <a href="https://portal.api.bot.or.th/terms">Usage terms</a></p>
+    <p>BankRate Lab checks the latest 30 calendar days on weekdays. The Bank of Thailand may revise or delay these averages. Your amount stays in this tab. <a id="download" href="/bankrates/baht.json" download>Download the saved rates</a>.</p>
+  </aside>
+</main>
+<footer><a href="../#calculator">Compare a posted card charge</a><a href="../annual-rates/">Canadian annual rates</a><a href="/bankrates/">BankRate Lab</a></footer>
+</body>
+</html>

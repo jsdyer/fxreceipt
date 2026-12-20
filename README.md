@@ -4,6 +4,7 @@
 
 <!-- coolcode:guide -->
 Choose two currencies and a date. For a pair such as EUR and JPY, FX Receipt uses both Bank of Canada rates from the same business day. Compare a purchase with your posted charge, or use the annual tables to see how one currency changed across years.
+Open To baht and back to see how much of a Canadian dollar transfer you would get back after exchanging it twice. Move the date slider to compare the spread on another published day.
 <!-- /coolcode:guide -->
 
 [USD to CAD](https://coolcode.ca/fxreceipt/usd-to-cad/) and [CAD to INR](https://coolcode.ca/fxreceipt/cad-to-inr/) open with a dated C$ or US$100 example. The converter reads Bank of Canada daily observations over a 90-day window, shows the actual rate date, and displays usable saved observations while it checks the bank. Both the live and saved results show the observation date and use only readings within the requested window. Use “Compare this amount with my card charge” to carry the reference to the receipt form. Public currency series and dates leave the browser. Entered amounts and notes stay in the tab.
@@ -32,11 +33,21 @@ Frankfurter's blended rates may be used and stored freely according to its docum
 
 When a provider has no rate, show the error and let the user choose another provider or enter their own reference. There is no silent fallback to a different provider or fabricated value.
 
+## Thai baht transfers
+
+[To baht and back](https://coolcode.ca/fxreceipt/baht/) uses the [Bank of Thailand’s daily commercial bank averages](https://www.bot.or.th/en/statistics/exchange-rate.html) for a transfer into baht and a conversion back at the same date’s selling rate. The Thai bank buys your incoming currency at the transfer buying rate. Multiply the amount by that rate to find the baht received. Divide by the selling rate for the amount returned. The difference illustrates the bid–ask spread. Card rates, fees, actual bank offers and exchange-rate changes during a transfer are outside this illustration.
+
+Rates are baht per one foreign currency unit. Compare CAD, USD, EUR, GBP, SGD or AUD over the preceding 30 calendar days using the [saved BankRate Lab table](https://coolcode.ca/bankrates/baht.json). Its weekday check is scheduled at 12:23 UTC. Dates follow Bangkok time. Only dates with both published averages are selectable. The graph spaces observations evenly. The latest check and newest rate date are shown separately. A failed check retains the previous validated table with a warning. A check more than 96 hours old is marked overdue.
+
+The [Exchange Rates API](https://portal.api.bot.or.th/portal/catalogue-products/exchange-rates-1) and [terms](https://portal.api.bot.or.th/terms) are published by the Bank of Thailand. Data may be delayed or revised. The baht calculator reads one same-origin public file. Entered amounts and currency choices stay in the tab.
+
 ## Privacy
 
 Amounts, notes, imported receipt contents and calculations remain in tab memory. Live currency inventory requests contain no transaction input. Rate lookups send only the currency pair, comparison date and provider to the configured Frankfurter-compatible API. The browser necessarily connects to that service. Transactions are neither uploaded to CoolCode nor persisted in browser storage. Saving a file is explicit. The shared CoolCode page counter receives the tool ID, not form input. Manual comparison sends no rate request.
 
 ## Expand or customize
+
+The baht view builds its currency and date options from the saved observations. For new baht pairs, update the [BankRate Lab collector](https://github.com/jsdyer/bankrates/blob/main/scripts/baht.py) after checking the quoted unit and the validation range. Include only rates per single foreign unit. No Thai credential is needed in this repo. For a local preview, serve the two builds as sibling directories named `fxreceipt` and `bankrates` beneath the same HTTP root. Without the neighbouring table the page reports its unavailability. Browser tests supply a synthetic response.
 
 Edit **`web/config.json`**. Defaults are convenience values; there are no fixed company, currency or result-count limits.
 
