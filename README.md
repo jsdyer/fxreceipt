@@ -73,7 +73,7 @@ Edit **`web/config.json`**. Defaults are convenience values; there are no fixed 
 
 `providers` can have any number of supported provider or dataset keys. Adding an entry automatically adds its selector option and route. Confirm new providers' coverage and reuse terms in the [provider directory](https://frankfurter.dev/providers/). You can point `apiBase` to your own HTTPS, CORS-enabled compatible instance; the trailing slash is recommended. The app handles three-letter currency codes and monetary currency formatting. Metals/crypto need a deliberate unit-formatting extension, not just adding non-currency assets to the list. No inventory is hardcoded: all currency suggestions are downloaded at page load, and failed suggestion loading still permits typed codes.
 
-After editing, run the checks below and push to `main`. **FX Receipt · Check and publish** rebuilds and deploys the config. The daily lookup continues to run on demand. Reload the browser after publishing to load the new configuration. The existing source ID still needs to be in the shared CoolCode Worker allowlist once at first launch.
+After editing, run the checks below and push to `main`. **FX Receipt · Check and publish** rebuilds and deploys the config. The daily lookup continues to run on demand. Reload the browser after publishing to load the new configuration. The shared CoolCode Worker allowlist includes `fxreceipt`.
 
 ### Daily data
 
